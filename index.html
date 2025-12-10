@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gerador de Paleta de Cores da Marca</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Remix Icon -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    :root {
+      --ifood-red: #ea1d2c;
+      --ifood-red-dark: #c01622;
+      --bg-page: #ffffff;
+      --bg-soft: #fff7f7;
+      --border-soft: #ffe0e0;
+      --text-main: #1f2933;
+      --text-muted: #7b8794;
+      --input-border: #d0d7de;
+      --input-bg: #ffffff;
+      --shadow-soft: 0 18px 40px rgba(15, 23, 42, 0.12);
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --transition-fast: 0.2s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Inter", sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 24px 16px 32px;
+      transition: background var(--transition-fast), color var(--transition-fast);
+    }
+
+    @media (min-width: 768px) {
+      body {
+        padding: 40px 24px 48px;
+      }
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: 1.42rem;
+      letter-spacing: 0.01em;
+    }
+
+    .logo-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ifood-red);
+      color: #fff;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(234, 29, 44, 0.55);
+      transition: background var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    header p {
+      margin-top: 4px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      max-width: 460px;
+    }
+
+    /* Steps indicator */
+
+    .steps-indicator {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .steps-indicator .step-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: var(--radius-pill);
+      border: 2px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      background: var(--bg-page);
+      color: var(--text-muted);
+      font-weight: 500;
+      position: relative;
+      transition:
+        transform 0.25s ease,
+        background 0.2s,
+        box-shadow 0.2s,
+        border-color 0.2s,
+        color 0.2s,
+        margin-left 0.25s ease;
+    }
+
+    .steps-indicator .step-dot.active {
+      border-color: var(--ifood-red);
+      background: var(--bg-soft);
+      color: var(--ifood-red);
+      box-shadow: 0 0 0 4px rgba(234, 29, 44, 0.08);
+      transform: translateX(4px);
+    }
+
+    .steps-indicator .step-dot.completed {
+      border-color: rgba(234, 29, 44, 0.4);
+      background: var(--bg-page);
+      color: var(--ifood-red-dark);
+      box-shadow: 0 0 0 2px rgba(234, 29, 44, 0.06);
+      transform: translateX(4px);
+    }
+
+    /* ponto onde começa o “bloco” da direita */
+    .steps-indicator .step-dot.gap-start {
+      margin-left: auto;
+    }
+
+    .steps-indicator .step-line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(
+        to right,
+        #fde2e2,
+        rgba(234, 29, 44, 0.7),
+        #fde2e2
+      );
+    }
+
+    .steps-indicator .step-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--text-muted);
+    }
+
+    /* Main layout: form + result */
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Form card */
+
+    .form-wrapper {
+      background: var(--bg-page);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border-soft);
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    @media (min-width: 768px) {
+      .form-wrapper {
+        padding: 20px 18px 20px;
+      }
+    }
+
+    form {
+      margin-bottom: 4px;
+    }
+
+    .step {
+      display: none;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .field small {
+      display: block;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      outline: none;
+      transition:
+        border-color var(--transition-fast),
+        box-shadow var(--transition-fast),
+        background var(--transition-fast),
+        transform 0.08s ease,
+        color var(--transition-fast);
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus {
+      border-color: var(--ifood-red);
+      box-shadow: 0 0 0 1px rgba(234, 29, 44, 0.18);
+      transform: translateY(-1px);
+    }
+
+    textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    input[type="number"] {
+      max-width: 140px;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Color picker */
+
+    .color-scroll-wrapper {
+      border-radius: 16px;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-soft);
+      padding: 10px 12px 12px;
+      margin-top: 8px;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .color-scroll-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .color-scroll-header .badge-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      font-size: 0.7rem;
+      color: var(--ifood-red-dark);
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .color-scroll-header .badge-mini i {
+      font-size: 0.9rem;
+    }
+
+    .color-list {
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 4px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+      gap: 10px 8px;
+    }
+
+    .color-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .color-list::-webkit-scrollbar-track {
+      background: var(--bg-soft);
+      border-radius: 999px;
+    }
+
+    .color-list::-webkit-scrollbar-thumb {
+      background: var(--ifood-red);
+      border-radius: 999px;
+    }
+
+    .color-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: transform 0.1s ease, color 0.18s ease;
+    }
+
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+      transition: transform 0.1s ease, border-color 0.16s ease,
+        box-shadow 0.16s ease;
+    }
+
+    .color-option:hover .color-swatch {
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+
+    .color-option.selected {
+      color: var(--ifood-red-dark);
+      font-weight: 600;
+    }
+
+    .color-option.selected .color-swatch {
+      border-color: var(--ifood-red);
+      box-shadow: 0 0 0 2px rgba(234, 29, 44, 0.3);
+      transform: translateY(-1px) scale(1.06);
+    }
+
+    /* destaque específico da cor principal atual no modal */
+    .color-option.current-main .color-swatch {
+      border-color: var(--ifood-red-dark);
+      box-shadow: 0 0 0 3px rgba(234, 29, 44, 0.5);
+    }
+
+    .selected-color-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Nav buttons */
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      gap: 10px;
+    }
+
+    .nav-left,
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-size: 0.9rem;
+      border-radius: var(--radius-pill);
+      padding: 8px 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition:
+        background var(--transition-fast),
+        transform 0.08s ease,
+        box-shadow 0.18s ease,
+        opacity 0.18s ease,
+        color var(--transition-fast),
+        border-color var(--transition-fast);
+      font-weight: 500;
+    }
+
+    button i {
+      font-size: 1rem;
+    }
+
+    .btn-secondary {
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      color: var(--text-muted);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-soft);
+      transform: translateY(-0.5px);
+    }
+
+    .btn-primary {
+      background: var(--ifood-red);
+      color: #ffffff;
+      box-shadow: 0 10px 22px rgba(234, 29, 44, 0.6);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--ifood-red-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px rgba(234, 29, 44, 0.7);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Loader */
+
+    .loader {
+      margin-top: 14px;
+      padding: 12px 12px 13px;
+      border-radius: 999px;
+      border: 1px dashed var(--border-soft);
+      background: var(--bg-soft);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: var(--ifood-red-dark);
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .loader.active {
+      display: flex;
+    }
+
+    .loader-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 3px solid var(--border-soft);
+      border-top-color: var(--ifood-red);
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .loader-text-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Result / palette */
+
+    .result {
+      background: var(--bg-soft);
+      border-radius: var(--radius-lg);
+      padding: 16px 14px 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-soft);
+      display: none;
+      transition: background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .result.visible {
+      display: block;
+    }
+
+    .result-header {
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+
+    .result-header-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .result-header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.72rem;
+      background: var(--bg-page);
+      border: 1px solid var(--border-soft);
+      color: var(--ifood-red-dark);
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .badge i {
+      font-size: 0.9rem;
+    }
+
+    #theme-toggle {
+      padding-inline: 10px;
+      font-size: 0.78rem;
+    }
+
+    .result-header h2 {
+      font-size: 1rem;
+      margin-bottom: 2px;
+      margin-top: 2px;
+    }
+
+    .result-header p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .brand-summary {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .brand-summary span {
+      color: var(--text-main);
+      font-weight: 600;
+    }
+
+    /* Palette layout */
+    .palette-wrapper {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Main color card highlight */
+    .main-color-card {
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+      background: var(--bg-page);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: row;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.18s ease, border-color var(--transition-fast), background var(--transition-fast);
+    }
+
+    .main-color-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.18);
+    }
+
+    .main-color-block {
+      width: 42%;
+      min-height: 84px;
+      position: relative;
+    }
+
+    .main-color-block::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom right, rgba(0, 0, 0, 0.05), transparent);
+      mix-blend-mode: multiply;
+    }
+
+    .main-color-info {
+      padding: 10px 11px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .main-color-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--ifood-red-dark);
+    }
+
+    .main-color-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .main-color-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      font-size: 0.86rem;
+    }
+
+    .main-color-tagline {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Other colors grid */
+
+    .palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .color-card {
+      flex: 1;
+      min-width: 100px;
+      max-width: 140px;
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.18s ease,
+        border-color 0.18s ease, background var(--transition-fast);
+      border: 1px solid var(--border-soft);
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .color-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
+    }
+
+    .color-block {
+      height: 64px;
+      position: relative;
+    }
+
+    .color-block::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(255, 255, 255, 0.12), transparent 45%);
+      mix-blend-mode: multiply;
+    }
+
+    .color-info {
+      padding: 7px 8px 8px;
+      font-size: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .color-role {
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+
+    .color-name {
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .color-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+        "Liberation Mono", "Courier New", monospace;
+      color: #4b5563;
+    }
+
+    .tap-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Toast */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(120%);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--text-main);
+      color: var(--bg-page);
+      font-size: 0.78rem;
+      border: 1px solid rgba(249, 250, 251, 0.22);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.8);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease, background var(--transition-fast), color var(--transition-fast);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast i {
+      font-size: 1rem;
+      color: #4ade80;
+    }
+
+    /* Errors */
+
+    .error-msg {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: #b91c1c;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    /* Modal para regenerar paleta */
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 25;
+    }
+
+    .modal-backdrop.visible {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg-page);
+      border-radius: 18px;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+      max-width: 420px;
+      width: calc(100% - 32px);
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-header i {
+      font-size: 1.2rem;
+      color: var(--ifood-red);
+    }
+
+    .modal-title {
+      font-weight: 600;
+      font-size: 0.98rem;
+    }
+
+    .modal-text {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .modal-view {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .modal-view.active {
+      display: flex;
+    }
+
+    .modal-subtitle {
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .modal-current-color {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .modal-current-color-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+    }
+
+    .modal-color-list {
+      max-height: 210px;
+    }
+
+    #regenerate-btn {
+      margin-top: 10px;
+      font-size: 0.8rem;
+    }
+
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+      }
+
+      .main-color-card {
+        flex-direction: column;
+      }
+
+      .main-color-block {
+        width: 100%;
+        min-height: 90px;
+      }
+
+      .palette {
+        flex-direction: column;
+      }
+
+      .color-card {
+        max-width: 100%;
+      }
+    }
+   /* ==========================
+   MINI SITE DE PRÉVIA DE PALETA
+   ========================== */
+
+.preview-section-title {
+  margin-top: 32px;
+  margin-bottom: 10px;
+  font-size: 0.9rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--text-muted);
+}
+
+#preview-demo {
+  margin-top: 4px;
+  border-radius: 22px;
+  padding: 18px 16px 20px;
+  background: var(--bg-page);
+  color: var(--text-main);
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+  transition: background 0.22s ease, border-color 0.22s ease,
+              box-shadow 0.22s ease, color 0.22s ease;
+}
+
+/* “Moldura” interna do mini site */
+.preview-shell {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header do mini site */
+.preview-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.88),
+    var(--bg-soft)
+  );
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.preview-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-logo-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--ifood-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.18);
+}
+
+.preview-logo-text {
+  display: flex;
+  flex-direction: column;
+}
+
+#preview-brand-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.preview-logo-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Chips no topo (menu fictício) */
+.preview-nav-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+  font-size: 0.72rem;
+}
+
+.preview-chip {
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--chip-bg, rgba(0,0,0,0.02));
+  border: 1px solid var(--chip-border, var(--border-soft));
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.preview-chip i {
+  font-size: 0.9rem;
+}
+
+/* Conteúdo principal (hero + cards) */
+.preview-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 14px 13px;
+}
+
+@media (max-width: 880px) {
+  .preview-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* HERO */
+.preview-hero {
+  padding: 10px 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.preview-hero-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  background: var(--badge-bg, rgba(0,0,0,0.02));
+  border: 1px solid var(--badge-border, var(--border-soft));
+  color: var(--text-muted);
+}
+
+.preview-hero-tag i {
+  font-size: 0.9rem;
+}
+
+#preview-hero-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+#preview-hero-subtitle {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* CTA */
+.preview-hero-actions {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.preview-cta-primary {
+  border: none;
+  border-radius: 999px;
+  padding: 7px 13px;
+  background: var(--ifood-red);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(0,0,0,0.25);
+  transition: transform 0.12s ease, box-shadow 0.16s ease,
+              background 0.16s ease;
+}
+
+.preview-cta-primary:hover {
+  background: var(--ifood-red-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px rgba(0,0,0,0.28);
+}
+
+.preview-cta-secondary {
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 0.78rem;
+  border: 1px dashed var(--border-soft);
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Lista de bullets (vantagens) */
+.preview-hero-list {
+  margin-top: 6px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+}
+
+.preview-hero-list li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.preview-hero-list i {
+  font-size: 0.9rem;
+  color: var(--ifood-red);
+}
+
+/* Coluna direita – cards */
+.preview-column-right {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Card grande (tipo pedido / resumo) */
+.preview-card {
+  border-radius: 14px;
+  background: var(--bg-card, #ffffff);
+  border: 1px solid var(--border-soft);
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.78rem;
+}
+
+.preview-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.preview-card-title {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.preview-card-badge {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--badge-bg, rgba(0,0,0,0.02));
+  border: 1px solid var(--badge-border, var(--border-soft));
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.preview-card-badge i {
+  font-size: 0.9rem;
+}
+
+/* Itens de cartão (linhas) */
+.preview-card-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.preview-card-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-card-label {
+  color: var(--text-muted);
+}
+
+.preview-card-value {
+  font-weight: 500;
+}
+
+/* Mini “botões” de filtro */
+.preview-mini-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.preview-mini-filters button {
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--bg-soft);
+  font-size: 0.7rem;
+  padding: 3px 8px;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Rodapé do mini site */
+.preview-footer {
+  border-top: 1px solid var(--border-soft);
+  padding: 7px 10px 8px;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.preview-footer span strong {
+  color: var(--text-main);
+}
+
+.preview-footer-pill {
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(0,0,0,0.02);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.7rem;
+}
+
+/* Responsivo mini site */
+@media (max-width: 768px) {
+  #preview-demo {
+    padding: 14px 12px 16px;
+  }
+
+  .preview-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .preview-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <div class="brand-title">
+          <span class="logo-pill">
+            <i class="ri-palette-line"></i> Paleta Fast
+          </span>
+          <h1>Gerador de Paleta da Sua Marca</h1>
+        </div>
+        <p>
+          Responda algumas perguntas rápidas, escolha a cor principal e receba uma paleta pronta para usar na sua identidade visual.
+        </p>
+      </div>
+    </header>
+
+    <div class="steps-indicator">
+      <div class="step-dot active" data-step-indicator="1">1</div>
+      <div class="step-line"></div>
+      <div class="step-dot" data-step-indicator="2">2</div>
+      <div class="step-dot" data-step-indicator="3">3</div>
+      <div class="step-dot" data-step-indicator="4">4</div>
+      <div class="step-dot" data-step-indicator="5">5</div>
+      <span class="step-label">Etapa <span id="current-step-label">1</span> de 5</span>
+    </div>
+
+    <div class="layout">
+      <!-- FORM -->
+      <div class="form-wrapper">
+        <form id="brand-form" autocomplete="off">
+          <!-- Step 1 -->
+          <div class="step active" data-step="1">
+            <div class="field">
+              <label for="brand-name">1. Qual o nome da sua empresa/marca?</label>
+              <input type="text" id="brand-name" placeholder="Ex.: Easy5, Staefa, Flux Studio..." />
+              <div class="hint">Use o nome exatamente como você quer que apareça na comunicação.</div>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="step" data-step="2">
+            <div class="field">
+              <label for="brand-industry">2. Qual ramo sua empresa/marca segue?</label>
+              <input type="text" id="brand-industry" placeholder="Ex.: Tecnologia, Moda Fitness, Segurança Eletrônica..." />
+              <div class="hint">Isso ajuda a pensar numa paleta mais alinhada ao seu mercado.</div>
+            </div>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="step" data-step="3">
+            <div class="field">
+              <label for="brand-slogan">3. Qual o slogan da sua empresa/marca?</label>
+              <textarea id="brand-slogan" placeholder="Ex.: Simplificando acessos com tecnologia inteligente."></textarea>
+              <div class="hint">Se não tiver slogan, descreva em uma frase o que sua marca entrega.</div>
+            </div>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="step" data-step="4">
+            <div class="field">
+              <label>4. Qual a cor principal da sua empresa/marca?</label>
+              <small>Escolha a cor que mais representa sua marca hoje (ou o tom que você quer adotar).</small>
+
+              <div class="color-scroll-wrapper">
+                <div class="color-scroll-header">
+                  <span>Toque em um círculo para selecionar</span>
+                  <span class="badge-mini">
+                    <i class="ri-rainbow-line"></i>
+                    <span id="color-count-label">0 cores</span>
+                  </span>
+                </div>
+                <div class="color-list" id="color-list">
+                  <!-- preenchido via JS -->
+                </div>
+              </div>
+
+              <div class="selected-color-label" id="selected-color-label">
+                Nenhuma cor selecionada ainda.
+              </div>
+            </div>
+
+            <div class="error-msg" id="color-error">Selecione uma cor principal para continuar.</div>
+          </div>
+
+          <!-- Step 5 -->
+          <div class="step" data-step="5">
+            <div class="field">
+              <label for="color-amount">
+                5. Quantas cores sua empresa/marca deve ter?
+              </label>
+              <input type="number" id="color-amount" min="2" max="10" value="6" />
+              <div class="hint">
+                Mínimo 2 e máximo 10. Inclui a cor principal, variações e cores de apoio (fundos, detalhes, sombras etc.).
+              </div>
+            </div>
+
+            <div class="error-msg" id="amount-error">Informe um número entre 2 e 10.</div>
+          </div>
+
+          <div class="nav-buttons">
+            <div class="nav-left">
+              <button type="button" class="btn-secondary" id="prev-btn" disabled>
+                <i class="ri-arrow-left-line"></i> Voltar
+              </button>
+            </div>
+            <div class="nav-right">
+              <button type="button" class="btn-secondary" id="next-btn">
+                Próximo <i class="ri-arrow-right-line"></i>
+              </button>
+              <button type="submit" class="btn-primary" id="submit-btn" style="display:none;">
+                <i class="ri-magic-line"></i>
+                Enviar as informações e criar paleta de cores
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="loader" id="loader">
+          <div class="loader-icon"></div>
+          <div>
+            <div><strong>Criando sua paleta...</strong></div>
+            <div class="loader-text-sub">Analisando sua cor principal e montando combinações harmoniosas para a sua marca.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <section class="result" id="result">
+        <div class="result-header">
+          <div class="result-header-top">
+            <div class="badge">
+              <i class="ri-check-double-line"></i>
+              Paleta gerada
+            </div>
+            <button type="button" class="btn-secondary" id="theme-toggle" style="display:none;">
+              <i class="ri-eye-line"></i>
+              Ver paleta de cores em ação
+            </button>
+          </div>
+          <h2 id="result-title">Sua nova paleta de marca</h2>
+          <p id="result-subtitle">
+            Use essas cores em logo, fundos, botões, textos de destaque e elementos de interface.
+          </p>
+          <div class="brand-summary" id="brand-summary"></div>
+        </div>
+
+        <div class="palette-wrapper">
+          <div id="main-color-slot"></div>
+          <div class="palette" id="palette"></div>
+        </div>
+
+        <p class="tap-hint">
+          Clique ou toque em qualquer cor para copiar o código HEX para a área de transferência.
+        </p>
+
+        <button type="button" class="btn-secondary" id="regenerate-btn" style="display:none;">
+          <i class="ri-refresh-line"></i>
+          Gerar nova paleta com essas informações
+        </button>
+      </section>
+    </div>
+
+    <div class="toast" id="toast">
+      <i class="ri-checkbox-circle-fill"></i>
+      <span id="toast-text">HEX copiado!</span>
+    </div>
+
+    <!-- Modal de regeneração -->
+    <div class="modal-backdrop" id="regenerate-modal">
+      <div class="modal">
+        <div class="modal-header">
+          <i class="ri-refresh-line"></i>
+          <div class="modal-title">Gerar nova paleta</div>
+        </div>
+
+        <!-- View 1: escolha manter / trocar -->
+        <div class="modal-view active" id="modal-view-choice">
+          <div class="modal-text">
+            Você quer manter a cor principal atual ou escolher uma nova cor para gerar outra combinação?
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="modal-cancel">
+              Cancelar
+            </button>
+            <button type="button" class="btn-secondary" id="modal-change-color">
+              <i class="ri-brush-line"></i>
+              Trocar cor principal
+            </button>
+            <button type="button" class="btn-primary" id="modal-keep-color">
+              <i class="ri-check-line"></i>
+              Manter cor atual
+            </button>
+          </div>
+        </div>
+
+        <!-- View 2: escolher nova cor -->
+        <div class="modal-view" id="modal-view-colors">
+          <div class="modal-subtitle">Escolha a nova cor principal</div>
+          <div class="modal-current-color">
+            <span>Cor atual:</span>
+            <span class="modal-current-color-swatch" id="modal-current-color-swatch"></span>
+            <span id="modal-current-color-label"></span>
+          </div>
+          <div class="color-scroll-wrapper" style="margin-top:4px;">
+            <div class="color-scroll-header">
+              <span>Toque em uma cor para escolher</span>
+            </div>
+            <div class="color-list modal-color-list" id="modal-color-list">
+              <!-- preenchido via JS -->
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="modal-back-choice">
+              Voltar
+            </button>
+            <button type="button" class="btn-primary" id="modal-generate-new" disabled>
+              <i class="ri-magic-line"></i>
+              Gerar com nova cor
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+<h3 class="preview-section-title">Veja sua paleta em ação</h3>
+<div id="preview-demo">
+  <div class="preview-shell">
+    <header class="preview-header">
+      <div class="preview-logo">
+        <div class="preview-logo-badge">P</div>
+        <div class="preview-logo-text">
+          <span id="preview-brand-name">Sua marca</span>
+          <span class="preview-logo-sub">Identidade em construção</span>
+        </div>
+      </div>
+      <div class="preview-nav-chips">
+        <span class="preview-chip"><i class="ri-home-5-line"></i> Início</span>
+        <span class="preview-chip"><i class="ri-gallery-line"></i> Portfólio</span>
+        <span class="preview-chip"><i class="ri-user-3-line"></i> Sobre</span>
+      </div>
+    </header>
+
+    <div class="preview-body">
+      <section class="preview-hero">
+        <div class="preview-hero-tag">
+          <i class="ri-sparkling-2-line"></i> Paleta aplicada ao layout
+        </div>
+        <h4 id="preview-hero-title">
+          Veja como a paleta da sua marca se comporta em um layout real.
+        </h4>
+        <p id="preview-hero-subtitle">
+          Este mini site usa as mesmas cores de fundo, texto, botões e cartões da paleta que acabou de ser gerada.
+        </p>
+
+        <div class="preview-hero-actions">
+          <button type="button" class="preview-cta-primary">
+            <i class="ri-magic-line"></i> Chamada principal
+          </button>
+          <button type="button" class="preview-cta-secondary">
+            <i class="ri-eye-line"></i> Ver mais detalhes
+          </button>
+        </div>
+
+        <ul class="preview-hero-list">
+          <li><i class="ri-checkbox-circle-line"></i> Fundo do site usando a cor de Fundo da paleta</li>
+          <li><i class="ri-checkbox-circle-line"></i> Textos base com a cor de Texto</li>
+          <li><i class="ri-checkbox-circle-line"></i> Botões e CTAs com a cor Principal</li>
+        </ul>
+      </section>
+
+      <aside class="preview-column-right">
+        <div class="preview-card">
+          <div class="preview-card-header">
+            <span class="preview-card-title">Componentes da interface</span>
+            <span class="preview-card-badge">
+              <i class="ri-palette-line"></i> UI sample
+            </span>
+          </div>
+          <div class="preview-card-items">
+            <div class="preview-card-item">
+              <span class="preview-card-label">Cards</span>
+              <span class="preview-card-value">Cor de Fundo + borda suave</span>
+            </div>
+            <div class="preview-card-item">
+              <span class="preview-card-label">Botões</span>
+              <span class="preview-card-value">Cor Principal</span>
+            </div>
+            <div class="preview-card-item">
+              <span class="preview-card-label">Destaques</span>
+              <span class="preview-card-value">Cores de Apoio / Destaque</span>
+            </div>
+          </div>
+          <div class="preview-mini-filters">
+            <button type="button"><i class="ri-brush-line"></i> Layout</button>
+            <button type="button"><i class="ri-a-b"></i> Tipografia</button>
+            <button type="button"><i class="ri-mouse-line"></i> Hover</button>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-card-header">
+            <span class="preview-card-title">Exemplo de bloco secundário</span>
+          </div>
+          <p class="preview-card-text">
+            Use este mini site como referência visual rápida de como sua paleta se comporta em títulos, textos, botões e cartões.
+          </p>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="preview-footer">
+      <span>Esta prévia é apenas ilustrativa. <strong>Adapte para o seu layout real.</strong></span>
+      <span class="preview-footer-pill">
+        <i class="ri-color-filter-line"></i> Paleta aplicada ao mini site
+      </span>
+    </footer>
+  </div>
+</div>
+
+  </div>
+
+<script>
+  // ==========================
+  //  Cores base em ordem de arco-íris + extras
+  // ==========================
+  const baseColors = [
+    // Vermelhos
+    { name: "Vermelho Vivo", hex: "#FF0000" },
+    { name: "Vermelho Ifood", hex: "#EA1D2C" },
+    { name: "Vermelho Coral", hex: "#FB6F6F" },
+    { name: "Vermelho Escuro", hex: "#B91C1C" },
+
+    // Laranjas
+    { name: "Laranja Brilhante", hex: "#FF7A00" },
+    { name: "Laranja Quente", hex: "#F97316" },
+    { name: "Laranja Suave", hex: "#FDBA74" },
+
+    // Amarelos
+    { name: "Amarelo Vivo", hex: "#FFD500" },
+    { name: "Amarelo Ouro", hex: "#EAB308" },
+    { name: "Amarelo Suave", hex: "#FACC15" },
+
+    // Verdes
+    { name: "Verde Lima", hex: "#A3E635" },
+    { name: "Verde Neon", hex: "#22C55E" },
+    { name: "Verde Bandeira", hex: "#16A34A" },
+    { name: "Verde Escuro", hex: "#166534" },
+    { name: "Verde Pastel", hex: "#BBF7D0" },
+
+    // Turquesas / Cianos
+    { name: "Turquesa", hex: "#14B8A6" },
+    { name: "Ciano", hex: "#06B6D4" },
+    { name: "Água Marinha", hex: "#2DD4BF" },
+
+    // Azuis
+    { name: "Azul Claro", hex: "#38BDF8" },
+    { name: "Azul Céu", hex: "#0EA5E9" },
+    { name: "Azul Royal", hex: "#2563EB" },
+    { name: "Azul Elétrico", hex: "#1D4ED8" },
+    { name: "Azul Escuro", hex: "#1E3A8A" },
+    { name: "Azul Noturno", hex: "#0F172A" },
+
+    // Roxos / Violetas
+    { name: "Indigo", hex: "#4F46E5" },
+    { name: "Roxo Intenso", hex: "#7C3AED" },
+    { name: "Roxo Neon", hex: "#8B5CF6" },
+    { name: "Violeta", hex: "#A855F7" },
+    { name: "Roxo Escuro", hex: "#5B21B6" },
+
+    // Rosas
+    { name: "Magenta", hex: "#DB2777" },
+    { name: "Rosa Choque", hex: "#EC4899" },
+    { name: "Rosa Suave", hex: "#F472B6" },
+    { name: "Rosa Pastel", hex: "#FBCFE8" },
+
+    // Neutros quentes
+    { name: "Pêssego", hex: "#FFD1BA" },
+    { name: "Bege Claro", hex: "#F5F5DC" },
+    { name: "Bege Quente", hex: "#EABF9F" },
+
+    // Marrons
+    { name: "Marrom Caramelo", hex: "#D97757" },
+    { name: "Marrom Quente", hex: "#92400E" },
+    { name: "Marrom Chocolate", hex: "#78350F" },
+
+    // Cinzas / Neutros
+    { name: "Cinza Muito Claro", hex: "#F9FAFB" },
+    { name: "Cinza Claro", hex: "#E5E7EB" },
+    { name: "Cinza Médio", hex: "#9CA3AF" },
+    { name: "Cinza Aço", hex: "#6B7280" },
+    { name: "Grafite", hex: "#111827" },
+    { name: "Preto Profundo", hex: "#020617" },
+
+    // Extras neon / destaque
+    { name: "Verde Fluor", hex: "#3DFF7D" },
+    { name: "Azul Neon", hex: "#3B82F6" },
+    { name: "Roxo Neon Forte", hex: "#A855F7" },
+    { name: "Ciano Neon", hex: "#22D3EE" },
+    { name: "Laranja Neon", hex: "#FF8A3D" },
+    { name: "Amarelo Neon", hex: "#FDE047" }
+  ];
+
+  // ==========================
+  //  Helpers de cor (HEX <-> HSL, mix, etc.)
+  // ==========================
+  function hexToHsl(hex) {
+    hex = hex.replace('#', '');
+    if (hex.length === 3) {
+      hex = hex.split('').map(c => c + c).join('');
+    }
+    const bigint = parseInt(hex, 16);
+    let r = (bigint >> 16) & 255;
+    let g = (bigint >> 8) & 255;
+    let b = bigint & 255;
+
+    r /= 255; g /= 255; b /= 255;
+
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    let h, s, l;
+    l = (max + min) / 2;
+
+    if (max === min) {
+      h = s = 0;
+    } else {
+      const d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      switch (max) {
+        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+        case g: h = (b - r) / d + 2; break;
+        case b: h = (r - g) / d + 4; break;
+      }
+      h /= 6;
+    }
+    return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+  }
+
+  function hslToHex(h, s, l) {
+    h /= 360;
+    s /= 100;
+    l /= 100;
+
+    let r, g, b;
+    if (s === 0) {
+      r = g = b = l;
+    } else {
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      r = hue2rgb(p, q, h + 1 / 3);
+      g = hue2rgb(p, q, h);
+      b = hue2rgb(p, q, h - 1 / 3);
+    }
+
+    const toHex = (x) => {
+      const hx = Math.round(x * 255).toString(16);
+      return hx.length === 1 ? '0' + hx : hx;
+    };
+
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  function clamp(value, min, max) {
+    return Math.min(max, Math.max(min, value));
+  }
+
+  function adjustLightness(hex, deltaL) {
+    const hsl = hexToHsl(hex);
+    let newL = clamp(hsl.l + deltaL, 0, 100);
+    return hslToHex(hsl.h, hsl.s, newL);
+  }
+
+  function mixColors(hex1, hex2, ratio) {
+    ratio = clamp(ratio, 0, 1);
+    const c1 = hex1.replace('#', '');
+    const c2 = hex2.replace('#', '');
+    const n1 = c1.length === 3 ? c1.split('').map(c => c + c).join('') : c1;
+    const n2 = c2.length === 3 ? c2.split('').map(c => c + c).join('') : c2;
+
+    const r1 = parseInt(n1.substring(0, 2), 16);
+    const g1 = parseInt(n1.substring(2, 4), 16);
+    const b1 = parseInt(n1.substring(4, 6), 16);
+
+    const r2 = parseInt(n2.substring(0, 2), 16);
+    const g2 = parseInt(n2.substring(2, 4), 16);
+    const b2 = parseInt(n2.substring(4, 6), 16);
+
+    const r = Math.round(r1 * ratio + r2 * (1 - ratio));
+    const g = Math.round(g1 * ratio + g2 * (1 - ratio));
+    const b = Math.round(b1 * ratio + b2 * (1 - ratio));
+
+    const toHex = (x) => {
+      const hx = x.toString(16);
+      return hx.length === 1 ? '0' + hx : hx;
+    };
+
+    return '#' + toHex(r) + toHex(g) + toHex(b);
+  }
+
+  // ==========================
+//  THEME SYSTEM (SÓ MINI SITE) – AGORA 100% BASEADO NA PALETA
+// ==========================
+const root = document.documentElement;
+const previewDemo = document.getElementById("preview-demo");
+
+// Essas vars precisam existir no CSS do mini site
+const themeVarNames = [
+  "--ifood-red",        // Principal (CTA / botões)
+  "--ifood-red-dark",   // Principal escura (hover)
+  "--bg-page",          // Fundo geral do mini site
+  "--bg-soft",          // Fundo suave (muito parecido com Fundo)
+  "--bg-card",          // Fundo dos cards (derivado de Fundo)
+  "--border-soft",      // Bordas suaves
+  "--border-strong",    // Bordas mais fortes
+  "--text-main",        // Texto principal
+  "--text-muted",       // Texto secundário
+  "--input-border",
+  "--input-bg",
+  "--chip-bg",
+  "--chip-border",
+  "--badge-bg",
+  "--badge-border",
+  "--toast-bg",
+  "--toast-text"
+];
+
+// Salva tema original do mini site (tema "iFoodzinho")
+const originalTheme = {};
+const computedStyles = getComputedStyle(previewDemo || root);
+themeVarNames.forEach(name => {
+  originalTheme[name] = computedStyles.getPropertyValue(name).trim();
+});
+
+let lastGeneratedTheme = null;
+let isCustomThemeActive = false;
+let lastSemanticPalette = null;
+let lastMainHex = null;
+
+// Helper pra achar a cor de um ROLE dentro da paleta
+function getRoleColor(palette, role) {
+  return (palette || []).find(c => c.role === role)?.hex || null;
+}
+
+// Usa só cores da paleta e variações “por transparência” (mix)
+function buildThemeFromPalette(semanticPalette) {
+  const principalHex = getRoleColor(semanticPalette, "Principal") || "#EA1D2C";
+  const fundoHex     = getRoleColor(semanticPalette, "Fundo")     || "#F9FAFB";
+  const textoHex     = getRoleColor(semanticPalette, "Texto")     || "#111827";
+  const apoioHex     = getRoleColor(semanticPalette, "Apoio")     || principalHex;
+  const destaqueHex  = getRoleColor(semanticPalette, "Destaque")  || apoioHex;
+
+  // variações = “cor com transparência” → mix com fundo ou branco
+  const bgSoftHex     = mixColors(fundoHex, "#FFFFFF", 0.92);         // quase Fundo
+  const bgCardHex     = mixColors(fundoHex, principalHex, 0.88);      // Fundo + um toque de Principal
+  const borderSoftHex = mixColors(fundoHex, textoHex, 0.85);
+  const borderStrongHex = mixColors(fundoHex, textoHex, 0.7);
+
+  const textMutedHex = mixColors(textoHex, fundoHex, 0.6);
+  const inputBgHex   = mixColors(fundoHex, "#FFFFFF", 0.9);
+  const inputBorderHex = mixColors(fundoHex, textoHex, 0.8);
+
+  const chipBgHex    = mixColors(fundoHex, apoioHex, 0.8);
+  const chipBorderHex = mixColors(chipBgHex, textoHex, 0.75);
+
+  const badgeBgHex   = mixColors(fundoHex, destaqueHex, 0.82);
+  const badgeBorderHex = mixColors(badgeBgHex, textoHex, 0.7);
+
+  const toastBgHex   = mixColors(textoHex, "#000000", 0.85);
+  const toastTextHex = "#F9FAFB";
+
+  const principalDarkHex = adjustLightness(principalHex, -12);
+
+  return {
+    "--ifood-red": principalHex,          // CTA usa exatamente a Principal
+    "--ifood-red-dark": principalDarkHex,
+    "--bg-page": fundoHex,               // Fundo = cor de Fundo da paleta
+    "--bg-soft": bgSoftHex,
+    "--bg-card": bgCardHex,
+    "--border-soft": borderSoftHex,
+    "--border-strong": borderStrongHex,
+    "--text-main": textoHex,             // Texto principal = cor Texto da paleta
+    "--text-muted": textMutedHex,
+    "--input-border": inputBorderHex,
+    "--input-bg": inputBgHex,
+    "--chip-bg": chipBgHex,
+    "--chip-border": chipBorderHex,
+    "--badge-bg": badgeBgHex,
+    "--badge-border": badgeBorderHex,
+    "--toast-bg": toastBgHex,
+    "--toast-text": toastTextHex
+  };
+}
+
+// Aplica o tema SOMENTE no mini site
+function applyTheme(theme) {
+  const target = previewDemo || root;
+  themeVarNames.forEach(name => {
+    const value = theme[name] || originalTheme[name];
+    target.style.setProperty(name, value);
+  });
+}
+
+  // ==========================
+  //  Form / steps / DOM refs
+  // ==========================
+  const form = document.getElementById("brand-form");
+  const steps = Array.from(document.querySelectorAll(".step"));
+  const indicatorDots = Array.from(document.querySelectorAll(".step-dot"));
+  const currentStepLabel = document.getElementById("current-step-label");
+  const prevBtn = document.getElementById("prev-btn");
+  const nextBtn = document.getElementById("next-btn");
+  const submitBtn = document.getElementById("submit-btn");
+
+  const colorListEl = document.getElementById("color-list");
+  const colorCountLabel = document.getElementById("color-count-label");
+  const selectedColorLabel = document.getElementById("selected-color-label");
+  const colorError = document.getElementById("color-error");
+  const amountError = document.getElementById("amount-error");
+
+  const loader = document.getElementById("loader");
+  const resultSection = document.getElementById("result");
+  const resultTitle = document.getElementById("result-title");
+  const resultSubtitle = document.getElementById("result-subtitle");
+  const brandSummary = document.getElementById("brand-summary");
+  const mainColorSlot = document.getElementById("main-color-slot");
+  const paletteEl = document.getElementById("palette");
+
+  const toast = document.getElementById("toast");
+  const toastText = document.getElementById("toast-text");
+
+  const brandNameInput = document.getElementById("brand-name");
+  const brandIndustryInput = document.getElementById("brand-industry");
+  const brandSloganInput = document.getElementById("brand-slogan");
+  const colorAmountInput = document.getElementById("color-amount");
+
+  const themeToggleBtn = document.getElementById("theme-toggle");
+  const regenerateBtn = document.getElementById("regenerate-btn");
+
+  const regenerateModal = document.getElementById("regenerate-modal");
+  const modalViewChoice = document.getElementById("modal-view-choice");
+  const modalViewColors = document.getElementById("modal-view-colors");
+  const modalCancel = document.getElementById("modal-cancel");
+  const modalChangeColor = document.getElementById("modal-change-color");
+  const modalKeepColor = document.getElementById("modal-keep-color");
+  const modalBackChoice = document.getElementById("modal-back-choice");
+  const modalGenerateNew = document.getElementById("modal-generate-new");
+  const modalCurrentColorSwatch = document.getElementById("modal-current-color-swatch");
+  const modalCurrentColorLabel = document.getElementById("modal-current-color-label");
+  const modalColorListEl = document.getElementById("modal-color-list");
+
+  let currentStep = 1;
+  const maxStep = 5;
+  let selectedMainColor = null;
+  let selectedMainColorName = null;
+
+  let modalNewMainColor = null;
+  let modalNewMainColorName = null;
+
+  // ==========================
+  //  Steps indicator com animação
+  // ==========================
+  function updateStepIndicator() {
+    indicatorDots.forEach(dot => {
+      dot.classList.remove("active", "completed", "gap-start");
+    });
+
+    indicatorDots.forEach(dot => {
+      const stepNum = parseInt(dot.getAttribute("data-step-indicator"), 10);
+      if (stepNum < currentStep) {
+        dot.classList.add("completed");
+      } else if (stepNum === currentStep) {
+        dot.classList.add("active");
+      }
+    });
+
+    let gapAssigned = false;
+    indicatorDots.forEach(dot => {
+      const stepNum = parseInt(dot.getAttribute("data-step-indicator"), 10);
+      if (stepNum > currentStep && !gapAssigned) {
+        dot.classList.add("gap-start");
+        gapAssigned = true;
+      }
+    });
+  }
+
+  function updateStepVisibility() {
+    steps.forEach(stepEl => {
+      const stepNum = parseInt(stepEl.getAttribute("data-step"), 10);
+      stepEl.classList.toggle("active", stepNum === currentStep);
+    });
+
+    currentStepLabel.textContent = currentStep;
+
+    prevBtn.disabled = currentStep === 1;
+    nextBtn.style.display = currentStep === maxStep ? "none" : "inline-flex";
+    submitBtn.style.display = currentStep === maxStep ? "inline-flex" : "none";
+
+    colorError.classList.remove("visible");
+    amountError.classList.remove("visible");
+
+    updateStepIndicator();
+  }
+
+  function goToStep(step) {
+    if (step < 1 || step > maxStep) return;
+    currentStep = step;
+    updateStepVisibility();
+  }
+
+  prevBtn.addEventListener("click", () => {
+    goToStep(currentStep - 1);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    if (currentStep === 4 && !selectedMainColor) {
+      colorError.classList.add("visible");
+      return;
+    }
+    goToStep(currentStep + 1);
+  });
+
+  // ==========================
+  //  Renderizar opções de cor (principal)
+  // ==========================
+  function renderColorOptions() {
+    colorListEl.innerHTML = "";
+    baseColors.forEach(color => {
+      const item = document.createElement("div");
+      item.className = "color-option";
+      item.dataset.hex = color.hex;
+      item.dataset.name = color.name;
+
+      const swatch = document.createElement("div");
+      swatch.className = "color-swatch";
+      swatch.style.background = color.hex;
+
+      const label = document.createElement("div");
+      label.textContent = color.name;
+
+      item.appendChild(swatch);
+      item.appendChild(label);
+      colorListEl.appendChild(item);
+    });
+
+    colorCountLabel.textContent = `${baseColors.length} cores`;
+
+    colorListEl.addEventListener("click", (e) => {
+      const option = e.target.closest(".color-option");
+      if (!option) return;
+
+      document.querySelectorAll("#color-list .color-option.selected").forEach(el => {
+        el.classList.remove("selected");
+      });
+
+      option.classList.add("selected");
+
+      selectedMainColor = option.dataset.hex;
+      selectedMainColorName = option.dataset.name;
+      selectedColorLabel.textContent = `Cor selecionada: ${selectedMainColorName} (${selectedMainColor})`;
+      colorError.classList.remove("visible");
+    });
+  }
+
+  // ==========================
+  //  The Color API (sem backend)
+  // ==========================
+  async function fetchColorSchemeFromAPI(mainHex, count) {
+    const base = mainHex.replace('#', '');
+    const modes = ["analogic-complement", "triad", "quad", "analogic"];
+    const mode = modes[Math.floor(Math.random() * modes.length)];
+    const url = `https://www.thecolorapi.com/scheme?hex=${base}&mode=${mode}&count=${Math.max(count, 6)}`;
+
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Erro ao buscar esquema de cores");
+      const data = await res.json();
+      if (!data.colors || !Array.isArray(data.colors)) return [];
+      return data.colors.map(c => ({
+        hex: (c.hex && c.hex.value) ? c.hex.value : null,
+        name: (c.name && c.name.value) ? c.name.value : "Cor da paleta"
+      })).filter(c => !!c.hex);
+    } catch (err) {
+      console.warn("Falha ao usar TheColorAPI, caindo no gerador interno:", err);
+      return [];
+    }
+  }
+
+  // Monta paleta SEMÂNTICA
+  function buildSemanticPalette(mainHex, count, apiColors) {
+    const result = [];
+    const used = new Set();
+    const mainHsl = hexToHsl(mainHex);
+
+    const addColor = (role, name, hex) => {
+      const key = hex.toUpperCase();
+      if (used.has(key)) return;
+      result.push({ role, name, hex });
+      used.add(key);
+    };
+
+    // Principal
+    addColor("Principal", "Cor principal da marca", mainHex);
+
+    // Fundo
+    let fundoHex = null;
+    if (apiColors && apiColors.length > 0) {
+      let candidate = null;
+      let bestScore = -1;
+      apiColors.forEach(c => {
+        const hsl = hexToHsl(c.hex);
+        // queremos bem claro e com saturação mais baixa
+        const score = (hsl.l) - (hsl.s * 0.3);
+        if (hsl.l > 78 && score > bestScore) {
+          bestScore = score;
+          candidate = c.hex;
+        }
+      });
+      fundoHex = candidate;
+    }
+    if (!fundoHex) {
+      let bgL = Math.max(mainHsl.l + 40, 92);
+      bgL = Math.min(bgL, 98);
+      const bgS = Math.min(mainHsl.s, 15);
+      fundoHex = hslToHex(mainHsl.h, bgS, bgL);
+    }
+    addColor("Fundo", "Cor para fundos e áreas amplas", fundoHex);
+
+    // Texto
+    const fundoHsl = hexToHsl(fundoHex);
+    const textoHex = fundoHsl.l >= 75 ? "#111827" : "#F9FAFB";
+    addColor("Texto", "Cor principal de texto", textoHex);
+
+    // Sombra
+    const sombraHex = adjustLightness(mainHex, -25);
+    addColor("Sombra", "Cor para sombras e contrastes fortes", sombraHex);
+
+    // Apoio (complementar)
+    let apoioH = (mainHsl.h + 180) % 360;
+    let apoioHex = hslToHex(apoioH, mainHsl.s, clamp(mainHsl.l, 35, 65));
+    addColor("Apoio", "Cor complementar de apoio", apoioHex);
+
+    // Destaques (análogas)
+    let destaque1Hex = hslToHex((mainHsl.h + 30) % 360, mainHsl.s, mainHsl.l);
+    let destaque2Hex = hslToHex((mainHsl.h + 330) % 360, mainHsl.s, mainHsl.l);
+
+    addColor("Destaque", "Cor de destaque / CTA", destaque1Hex);
+    if (result.length < count) {
+      addColor("Destaque", "Cor de destaque secundária", destaque2Hex);
+    }
+
+    // Variantes da API
+    const allCandidates = [];
+    if (apiColors && apiColors.length > 0) {
+      apiColors.forEach(c => {
+        if (!used.has(c.hex.toUpperCase())) {
+          allCandidates.push({
+            role: "Variante",
+            name: c.name || "Variação da paleta",
+            hex: c.hex
+          });
+        }
+      });
+    }
+
+    let idx = 0;
+    while (result.length < count && idx < allCandidates.length) {
+      const c = allCandidates[idx];
+      addColor(c.role, c.name, c.hex);
+      idx++;
+    }
+
+    // mais variações da principal se ainda faltar
+    let step = 10;
+    let factor = 1;
+    while (result.length < count && factor <= 6) {
+      const offset = step * factor * (factor % 2 === 0 ? -1 : 1);
+      const newL = clamp(mainHsl.l + offset, 5, 95);
+      const newHex = hslToHex(mainHsl.h, mainHsl.s, newL);
+      addColor("Variante", "Variação da cor principal", newHex);
+      factor++;
+    }
+
+    return result.slice(0, count);
+  }
+
+  // ==========================
+  //  Render da paleta + cópia
+  // ==========================
+  function renderPalette(semanticPalette) {
+    paletteEl.innerHTML = "";
+    mainColorSlot.innerHTML = "";
+
+    const brandName = brandNameInput.value.trim() || "Sua marca";
+    const industry = brandIndustryInput.value.trim();
+    const slogan = brandSloganInput.value.trim();
+
+    resultTitle.textContent = `Paleta criada para ${brandName}`;
+    let subtitleExtras = [];
+    if (selectedMainColorName) {
+      subtitleExtras.push(`cor principal: ${selectedMainColorName}`);
+    }
+    if (industry) {
+      subtitleExtras.push(`ramo: ${industry}`);
+    }
+
+    if (subtitleExtras.length > 0) {
+      resultSubtitle.textContent =
+        `Pensada para ${subtitleExtras.join(" • ")}. Ajuste livremente conforme sua identidade visual.`;
+    } else {
+      resultSubtitle.textContent =
+        "Equilíbrio entre contraste, destaque e fundos limpos para diferentes usos da sua marca.";
+    }
+
+    let summary = "";
+    if (slogan) {
+      summary += `<span>${brandName}</span> — “${slogan}”. `;
+    } else {
+      summary += `<span>${brandName}</span>. `;
+    }
+    summary += "Use a cor principal para logo e elementos chave; a de texto para tipografia; a de fundo para áreas amplas; e as demais para botões, ícones, fundos e chamadas.";
+    brandSummary.innerHTML = summary;
+
+    // Atualiza mini site com nome da marca
+    const previewBrandName = document.getElementById("preview-brand-name");
+    const previewHeroTitle = document.getElementById("preview-hero-title");
+    const previewHeroSubtitle = document.getElementById("preview-hero-subtitle");
+
+    if (previewBrandName) {
+      previewBrandName.textContent = brandName;
+    }
+    if (previewHeroTitle) {
+      previewHeroTitle.textContent = `Veja como a paleta da ${brandName} se comporta em um layout real.`;
+    }
+    if (previewHeroSubtitle) {
+      previewHeroSubtitle.textContent =
+        "Este mini site usa as mesmas cores de fundo, texto, botões e cartões da paleta que acabou de ser gerada.";
+    }
+
+    const main = semanticPalette[0];
+    if (main) {
+      const mainCard = document.createElement("div");
+      mainCard.className = "main-color-card";
+      mainCard.dataset.hex = main.hex;
+
+      const block = document.createElement("div");
+      block.className = "main-color-block";
+      block.style.background = main.hex;
+
+      const info = document.createElement("div");
+      info.className = "main-color-info";
+
+      const label = document.createElement("div");
+      label.className = "main-color-label";
+      label.textContent = "Cor principal";
+
+      const name = document.createElement("div");
+      name.className = "main-color-name";
+      name.textContent = selectedMainColorName || "Cor principal da marca";
+
+      const hex = document.createElement("div");
+      hex.className = "main-color-hex";
+      hex.textContent = main.hex.toUpperCase();
+
+      const tagline = document.createElement("div");
+      tagline.className = "main-color-tagline";
+      tagline.textContent = "Ideal para logo, botões principais e elementos de maior destaque.";
+
+      info.appendChild(label);
+      info.appendChild(name);
+      info.appendChild(hex);
+      info.appendChild(tagline);
+
+      mainCard.appendChild(block);
+      mainCard.appendChild(info);
+
+      mainCard.addEventListener("click", () => copyHexToClipboard(main.hex));
+      mainColorSlot.appendChild(mainCard);
+    }
+
+    const others = semanticPalette.slice(1);
+    others.forEach((c, index) => {
+      const card = document.createElement("div");
+      card.className = "color-card";
+      card.dataset.hex = c.hex;
+
+      const block = document.createElement("div");
+      block.className = "color-block";
+      block.style.background = c.hex;
+
+      const info = document.createElement("div");
+      info.className = "color-info";
+
+      const role = document.createElement("div");
+      role.className = "color-role";
+      role.textContent = c.role || "Variante";
+
+      const name = document.createElement("div");
+      name.className = "color-name";
+      name.textContent = c.name || `Cor ${index + 2}`;
+
+      const hex = document.createElement("div");
+      hex.className = "color-hex";
+      hex.textContent = c.hex.toUpperCase();
+
+      info.appendChild(role);
+      info.appendChild(name);
+      info.appendChild(hex);
+
+      card.appendChild(block);
+      card.appendChild(info);
+
+      card.addEventListener("click", () => copyHexToClipboard(c.hex));
+      paletteEl.appendChild(card);
+    });
+  }
+
+  // ==========================
+  //  Copiar HEX + Toast
+  // ==========================
+  function copyHexToClipboard(hex) {
+    const value = hex.toUpperCase();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(value).then(() => {
+        showToast(`${value} copiado!`);
+      }).catch(() => {
+        fallbackCopy(value);
+      });
+    } else {
+      fallbackCopy(value);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const tempInput = document.createElement("input");
+    tempInput.value = text;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    try {
+      document.execCommand("copy");
+      showToast(`${text} copiado!`);
+    } catch (err) {
+      showToast(`Não foi possível copiar ${text}`);
+    }
+    document.body.removeChild(tempInput);
+  }
+
+  let toastTimeout = null;
+  function showToast(message) {
+    toastText.textContent = message;
+    toast.classList.add("visible");
+    if (toastTimeout) clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => {
+      toast.classList.remove("visible");
+    }, 2000);
+  }
+
+  // ==========================
+  //  Theme toggle (só MINI SITE)
+  // ==========================
+  function updateThemeToggleLabel() {
+    if (!themeToggleBtn) return;
+    if (!isCustomThemeActive) {
+      themeToggleBtn.innerHTML = `<i class="ri-eye-line"></i> Ver paleta de cores em ação`;
+    } else {
+      themeToggleBtn.innerHTML = `<i class="ri-history-line"></i> Voltar ao tema original`;
+    }
+  }
+
+  if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", () => {
+      if (!lastGeneratedTheme) return;
+      if (!isCustomThemeActive) {
+        applyTheme(lastGeneratedTheme);   // aplica paleta no MINI SITE
+        isCustomThemeActive = true;
+      } else {
+        applyTheme(originalTheme);        // volta pro tema iFood do MINI SITE
+        isCustomThemeActive = false;
+      }
+      updateThemeToggleLabel();
+    });
+  }
+
+  // ==========================
+  //  Fluxo principal de geração da paleta
+  // ==========================
+  async function generatePaletteFlow(mainHex, amount) {
+    loader.classList.add("active");
+    resultSection.classList.remove("visible");
+
+    try {
+      const apiColors = await fetchColorSchemeFromAPI(mainHex, amount);
+      const semanticPalette = buildSemanticPalette(mainHex, amount, apiColors);
+
+      lastSemanticPalette = semanticPalette;
+      lastMainHex = mainHex;
+
+      renderPalette(semanticPalette);
+
+      // >>> agora o tema vem da PALETA (roles), não só da cor principal
+      lastGeneratedTheme = buildThemeFromPalette(semanticPalette);
+
+      if (isCustomThemeActive && lastGeneratedTheme) {
+        applyTheme(lastGeneratedTheme);
+      }
+
+      if (themeToggleBtn) {
+        themeToggleBtn.style.display = "inline-flex";
+        updateThemeToggleLabel();
+      }
+      if (regenerateBtn) {
+        regenerateBtn.style.display = "inline-flex";
+      }
+
+      resultSection.classList.add("visible");
+      resultSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    } catch (err) {
+      console.error(err);
+      showToast("Ocorreu um erro ao gerar a paleta.");
+    } finally {
+      loader.classList.remove("active");
+    }
+  }
+
+  // ==========================
+  //  Envio do formulário
+  // ==========================
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const amount = parseInt(colorAmountInput.value, 10);
+    if (isNaN(amount) || amount < 2 || amount > 10) {
+      amountError.classList.add("visible");
+      goToStep(5);
+      return;
+    }
+    if (!selectedMainColor) {
+      colorError.classList.add("visible");
+      goToStep(4);
+      return;
+    }
+
+    amountError.classList.remove("visible");
+    colorError.classList.remove("visible");
+
+    await generatePaletteFlow(selectedMainColor, amount);
+  });
+
+  // ==========================
+  //  Modal de regeneração (se existir)
+  // ==========================
+  function openRegenerateModal() {
+    if (!regenerateModal || !lastMainHex) return;
+    regenerateModal.classList.add("visible");
+    if (modalViewChoice) modalViewChoice.classList.add("active");
+    if (modalViewColors) modalViewColors.classList.remove("active");
+    if (modalGenerateNew) modalGenerateNew.disabled = true;
+
+    if (modalCurrentColorSwatch) {
+      modalCurrentColorSwatch.style.background = lastMainHex;
+    }
+    if (modalCurrentColorLabel) {
+      const label = selectedMainColorName
+        ? `${selectedMainColorName} (${lastMainHex.toUpperCase()})`
+        : lastMainHex.toUpperCase();
+      modalCurrentColorLabel.textContent = label;
+    }
+
+    modalNewMainColor = null;
+    modalNewMainColorName = null;
+
+    renderModalColorList();
+  }
+
+  function closeRegenerateModal() {
+    if (!regenerateModal) return;
+    regenerateModal.classList.remove("visible");
+  }
+
+  function renderModalColorList() {
+    if (!modalColorListEl) return;
+    modalColorListEl.innerHTML = "";
+    baseColors.forEach(color => {
+      const item = document.createElement("div");
+      item.className = "color-option";
+      item.dataset.hex = color.hex;
+      item.dataset.name = color.name;
+
+      const swatch = document.createElement("div");
+      swatch.className = "color-swatch";
+      swatch.style.background = color.hex;
+
+      const label = document.createElement("div");
+      label.textContent = color.name;
+
+      if (color.hex.toUpperCase() === (lastMainHex || "").toUpperCase()) {
+        item.classList.add("current-main");
+      }
+
+      item.appendChild(swatch);
+      item.appendChild(label);
+      modalColorListEl.appendChild(item);
+    });
+  }
+
+  if (modalColorListEl) {
+    modalColorListEl.addEventListener("click", (e) => {
+      const option = e.target.closest(".color-option");
+      if (!option) return;
+
+      modalColorListEl.querySelectorAll(".color-option.selected").forEach(el => {
+        el.classList.remove("selected");
+      });
+
+      option.classList.add("selected");
+      modalNewMainColor = option.dataset.hex;
+      modalNewMainColorName = option.dataset.name;
+      if (modalGenerateNew) modalGenerateNew.disabled = false;
+    });
+  }
+
+  if (regenerateBtn) {
+    regenerateBtn.addEventListener("click", () => {
+      openRegenerateModal();
+    });
+  }
+
+  if (modalCancel) {
+    modalCancel.addEventListener("click", () => {
+      closeRegenerateModal();
+    });
+  }
+
+  if (modalKeepColor) {
+    modalKeepColor.addEventListener("click", async () => {
+      closeRegenerateModal();
+      const amount = parseInt(colorAmountInput.value, 10) || 6;
+      if (lastMainHex) {
+        await generatePaletteFlow(lastMainHex, amount);
+      }
+    });
+  }
+
+  if (modalChangeColor) {
+    modalChangeColor.addEventListener("click", () => {
+      if (!modalViewChoice || !modalViewColors) return;
+      modalViewChoice.classList.remove("active");
+      modalViewColors.classList.add("active");
+    });
+  }
+
+  if (modalBackChoice) {
+    modalBackChoice.addEventListener("click", () => {
+      if (!modalViewChoice || !modalViewColors) return;
+      modalViewColors.classList.remove("active");
+      modalViewChoice.classList.add("active");
+      if (modalGenerateNew) modalGenerateNew.disabled = true;
+      modalNewMainColor = null;
+      modalNewMainColorName = null;
+    });
+  }
+
+  if (modalGenerateNew) {
+    modalGenerateNew.addEventListener("click", async () => {
+      if (!modalNewMainColor) return;
+      closeRegenerateModal();
+
+      selectedMainColor = modalNewMainColor;
+      selectedMainColorName = modalNewMainColorName;
+      lastMainHex = modalNewMainColor;
+
+      selectedColorLabel.textContent = `Cor selecionada: ${selectedMainColorName} (${selectedMainColor})`;
+
+      const amount = parseInt(colorAmountInput.value, 10) || 6;
+      await generatePaletteFlow(modalNewMainColor, amount);
+    });
+  }
+
+  if (regenerateModal) {
+    regenerateModal.addEventListener("click", (e) => {
+      if (e.target === regenerateModal) {
+        closeRegenerateModal();
+      }
+    });
+  }
+
+  // ==========================
+  //  Inicialização
+  // ==========================
+  renderColorOptions();
+  updateStepVisibility();
+</script>
+
+
+
+</body>
+</html>
